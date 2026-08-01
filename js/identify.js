@@ -116,3 +116,90 @@ console.log(config);
     return html;
 
 }
+// ===============================
+// WMS Identify
+// ===============================
+
+mapClickIdentify = function(e){
+
+    console.log("WMS Identify Click", e.latlng);
+
+    if(!identifyActive){
+        return;
+    }
+    
+
+
+    Object.keys(GIS_LAYERS).forEach(function(id){
+
+
+        let config = LAYER_CONFIG[id];
+    
+console.log("Checking Layer:", id, config.type, map.hasLayer(GIS_LAYERS[id]));
+
+        if(config.type === "wms" && map.hasLayer(GIS_LAYERS[id])){
+
+
+            let url = config.source +
+            "?service=WMS" +
+            "&version=1.1.1" +
+            "&request=GetFeatureInfo" +
+            "&layers=" + config.layer +
+            "&query_layers=" + config.layer +
+            "&styles=" +
+            "&bbox=" + map.getBounds().toBBoxString() +
+            "&width=" + map.getSize().x +
+            "&height=" + map.getSize().y +
+            "&crs=EPSG:4326" +
+            "&x=" + Math.floor(map.mouseEventToContainerPoint(e).x) +
+            "&y=" + Math.floor(map.mouseEventToContainerPoint(e).y) +
+            "&info_format=application/json";
+
+
+            fetch(url)
+
+            .then(response=>response.json())
+
+            .then(data=>{
+
+
+                if(data.features && data.features.length > 0){
+
+
+                    let props = data.features[0].properties;
+
+
+                    let html = "<b>اطلاعات پلان</b><br>";
+
+
+                    Object.keys(props).forEach(function(key){
+
+
+                        html += key + " : " + props[key] + "<br>";
+
+
+                    });
+
+
+                    L.popup()
+
+                    .setLatLng(e.latlng)
+
+                    .setContent(html)
+
+                    .openOn(map);
+
+
+                }
+
+
+            });
+
+
+        }
+
+
+    });
+
+
+};

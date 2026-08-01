@@ -7,26 +7,146 @@
 
 
 let GIS_LAYERS = {};
+
+
 function initializeLayers(){
+
     Object.keys(LAYER_CONFIG).forEach(function(key){
-        createLayer(key,LAYER_CONFIG[key]);});}
+
+        createLayer(key,LAYER_CONFIG[key]);
+
+    });
+
+}
+
+
 
 function createLayer(id, config){
-    // GeoJSON
-    if(config.type === "geojson"){GIS_LAYERS[id] = L.geoJSON(null,{style:getLayerStyle(id),
-            onEachFeature:function(feature, layer){onEachFeature(feature,layer,id);}});
-        fetch(config.source)
-        .then(response=>response.json())
-        .then(data=>{GIS_LAYERS[id].addData(data);});}
 
-    // Raster Tile
-    else if(config.type === "tile"){GIS_LAYERS[id] = L.tileLayer(config.source,
-            {minZoom: config.minZoom,maxZoom: config.maxZoom,opacity: config.opacity,tms:false});}}
-function getLayerStyle(id){if(id === "districts")
-    {return {color:"#3388ff",weight:2,fillOpacity:0.1};}
+
+    // =========================
+    // GeoJSON Layer
+    // =========================
+
+    if(config.type === "geojson"){
+
+
+        GIS_LAYERS[id] = L.geoJSON(null,{
+
+            style:getLayerStyle(id),
+
+
+            onEachFeature:function(feature, layer){
+
+                onEachFeature(feature, layer, id);
+
+            }
+
+
+        });
+
+
+
+        fetch(config.source)
+
+        .then(response=>response.json())
+
+        .then(data=>{
+
+            GIS_LAYERS[id].addData(data);
+
+        });
+
+
+
+    }
+
+
+
+
+    // =========================
+    // Raster Tile Layer
+    // =========================
+
+    else if(config.type === "tile"){
+
+
+        GIS_LAYERS[id] = L.tileLayer(
+
+            config.source,
+
+            {
+
+                minZoom: config.minZoom,
+
+                maxZoom: config.maxZoom,
+
+                opacity: config.opacity,
+
+                tms:false
+
+            }
+
+        );
+
+
+    }
+
+
+
+
+
+    // =========================
+    // GeoServer WMS Layer
+    // =========================
+
+    else if(config.type === "wms"){
+
+
+GIS_LAYERS[id] = L.tileLayer.wms(
+    config.source,
+    {
+        layers: config.layer,
+        format:"image/png",
+        transparent:true,
+        version:"1.1.1",
+        zIndex:500
+    }
+);
+
+
+    }
+
+
+
+}
+
+
+
+
+
+function getLayerStyle(id){
+
+
+    if(id === "districts"){
+
+
+        return {
+
+            color:"#3388ff",
+
+            weight:2,
+
+            fillOpacity:0.1
+
+        };
+
+
+    }
+
+
 
     if(id === "roads"){
-
 
 
         return {
@@ -42,7 +162,11 @@ function getLayerStyle(id){if(id === "districts")
 
     }
 
+
+
+
     if(id === "developmentPlan"){
+
 
         return {
 
@@ -65,17 +189,30 @@ function getLayerStyle(id){if(id === "districts")
 
     return {};
 
+
 }
+
+
+
+
+
+
 
 let selectedLayer = null;
 
+
+
+
+
 function onEachFeature(feature, layer, layerId){
+
+
+
+
 
     // Mouse Over Highlight
 
-
     layer.on("mouseover",function(){
-
 
 
         layer.setStyle({
@@ -97,15 +234,13 @@ function onEachFeature(feature, layer, layerId){
 
 
 
-    // Mouse Out
 
+    // Mouse Out
 
     layer.on("mouseout",function(){
 
 
-
         if(layer !== selectedLayer){
-
 
 
             layer.setStyle({
@@ -135,7 +270,6 @@ function onEachFeature(feature, layer, layerId){
 
     // Identify
 
-
     layer.on("click",function(){
 
 
@@ -146,9 +280,7 @@ function onEachFeature(feature, layer, layerId){
 
 
 
-
             if(selectedLayer){
-
 
 
                 selectedLayer.setStyle({
@@ -182,11 +314,9 @@ function onEachFeature(feature, layer, layerId){
             layer.setStyle({
 
 
-
                 color:"red",
 
                 weight:3
-
 
 
             });
@@ -196,9 +326,10 @@ function onEachFeature(feature, layer, layerId){
 
 
 
+
             // ساخت Popup از تنظیمات Layer Config
 
- let html = createIdentifyContent(feature, layerId);
+            let html = createIdentifyContent(feature, layerId);
 
 
 
@@ -215,6 +346,7 @@ function onEachFeature(feature, layer, layerId){
 
 
     });
+
 
 
 

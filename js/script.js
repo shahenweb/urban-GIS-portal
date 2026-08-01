@@ -49,6 +49,16 @@ map.on("mousemove", function(e){
 });
     // GIS Layers
     initializeLayers();
+    // WMS Identify Click
+map.on("click", function(e){
+
+    if(typeof mapClickIdentify === "function"){
+
+        mapClickIdentify(e);
+
+    }
+
+});
 
     // Wait until GeoJSON is loaded
 setTimeout(function () {

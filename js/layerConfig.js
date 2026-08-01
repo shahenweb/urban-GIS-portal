@@ -56,53 +56,6 @@ geometry:"polygon",
 
 },
 
-
-developmentPlan: {
-
-    id:"developmentPlan",
-
-    name:"پلان انکشافی کابل جدید",
-
-    searchable:true,
-
-    identifyFields:[
-
-    {
-        field:"NAME",
-        label:"نام پلان"
-    },
-
-    {
-        field:"TYPE",
-        label:"نوع"
-    }
-
-],
-
-    keywords:[
-"کابل",
-"پلان",
-"انکشافی",
-"بهسازی",
-"Master Plan"
-],
-
-    type:"geojson",
-
-    geometry:"line",
-
-    source:"data/vector/پلان انکشافی کابل جدید.geojson",
-
-    legend:"line",
-
-    styleColor:"#008000",
-
-    visible:true,
-
-    order:2
-
-},
-
 roads: {
 
     id:"roads",

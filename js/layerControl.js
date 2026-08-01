@@ -233,6 +233,10 @@ zoomBtn.addEventListener("click",function(e){
     e.stopPropagation();
 
 
+    let config = LAYER_CONFIG[item.id];
+
+
+    // GeoJSON Layer
     if(layer.getBounds){
 
         map.fitBounds(
@@ -241,15 +245,38 @@ zoomBtn.addEventListener("click",function(e){
 
     }
 
- else if(LAYER_CONFIG[item.id].bounds){
 
-    map.fitBounds(
-        LAYER_CONFIG[item.id].bounds
-    );
+    // WMS Layer
+    else if(config.type === "wms" && config.bounds){
 
-    map.setZoom(LAYER_CONFIG[item.id].maxZoom);
 
-}
+        map.fitBounds([
+            [config.bounds[1], config.bounds[0]],
+            [config.bounds[3], config.bounds[2]]
+        ]);
+
+
+    }
+
+
+    // Other layers
+    else if(config.bounds){
+
+
+        map.fitBounds(
+            config.bounds
+        );
+
+
+        if(config.maxZoom){
+
+            map.setZoom(config.maxZoom);
+
+        }
+
+
+    }
+
 
 });
 
