@@ -1,6 +1,6 @@
 /*
 =====================================================
- GIS Portal v1.0.0
+ GIS Portal
  Main Script
 =====================================================
 */
@@ -8,74 +8,40 @@
 let map;
 
 function initializeMap() {
+    map = L.map("map").setView(GIS_CONFIG.map.center, GIS_CONFIG.map.zoom);
 
-    // Create Map
-    map = L.map("map").setView(
-        GIS_CONFIG.map.center,
-        GIS_CONFIG.map.zoom
-    );
-    L.control.identify({
-    position:"topleft"
-}).addTo(map);
+    L.control.identify({ position: "topleft" }).addTo(map);
+    initializeBasemaps();
+    basemapLayers.osm.addTo(map);
 
-// Basemap
-initializeBasemaps();
-basemapLayers.osm.addTo(map);
+    L.control.scale({
+        position: "bottomleft",
+        metric: true,
+        imperial: false
+    }).addTo(map);
 
-// Scale Bar
+    const coordinateDisplay = document.getElementById("coordinate-display");
+    map.on("mousemove", function (event) {
+        if (coordinateDisplay) {
+            coordinateDisplay.textContent =
+                "Lat: " + event.latlng.lat.toFixed(6) +
+                " | Lon: " + event.latlng.lng.toFixed(6);
+        }
+    });
 
-L.control.scale({
+    map.on("click", function (event) {
+        if (typeof mapClickIdentify === "function") mapClickIdentify(event);
+    });
 
-    position:"bottomleft",
-
-    metric:true,
-
-    imperial:false
-
-}).addTo(map);
-
-
-
-// Mouse Coordinates
-
-map.on("mousemove", function(e){
-
-    document.getElementById("coordinate-display").innerHTML =
-
-    "Lat: " + e.latlng.lat.toFixed(6) +
-
-    " | Lon: " + e.latlng.lng.toFixed(6);
-
-});
-    // GIS Layers
-    initializeLayers();
-    // WMS Identify Click
-map.on("click", function(e){
-
-    if(typeof mapClickIdentify === "function"){
-
-        mapClickIdentify(e);
-
-    }
-
-});
-
-    // Wait until GeoJSON is loaded
-setTimeout(function () {
-
-    initializeLayerControl();
-    initializeLegend();
-
-}, 500);
-
+    initializeLayers().then(function () {
+        initializeLayerControl();
+        initializeLegend();
+    });
 }
 
 document.addEventListener("DOMContentLoaded", function () {
-
     initializeMap();
-
-    setTimeout(function () {
-        map.invalidateSize();
+    window.setTimeout(function () {
+        if (map) map.invalidateSize();
     }, 300);
-
 });

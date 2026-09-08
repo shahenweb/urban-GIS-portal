@@ -1,395 +1,277 @@
 /*
 =====================================================
- GIS Portal v0.1.0
- Layer Control
+ GIS Portal
+ Dynamic Layer Control
 =====================================================
 */
 
-
-function initializeLayerControl(){
-
-
-    let layerPanel = 
-    document.getElementById("layer-list");
-
-let layerList = [];
-
-Object.keys(LAYER_CONFIG)
-
-.sort(function(a,b){
-
-    return LAYER_CONFIG[a].order - LAYER_CONFIG[b].order;
-
-})
-
-.forEach(function(key){
-
-    layerList.push({
-
-        name:LAYER_CONFIG[key].name,
-
-        id:LAYER_CONFIG[key].id,
-
-        layer:GIS_LAYERS[key]
-
-    });
-
-});
-
-    layerList.forEach(function(item){
-
-
-
-       let layer = item.layer;
-
-        let div =
-        document.createElement("div");
-
-        div.className =
-        "layer-item";
-
-div.innerHTML = `
-
-<div class="layer-header">
-
-
-<label class="layer-row">
-
-<input type="checkbox" checked>
-
-<span>
-
-${
-
-LAYER_CONFIG[item.id].geometry === "polygon"
-?
-"⬛"
-
-:
-
-LAYER_CONFIG[item.id].geometry === "line"
-?
-"➖"
-
-:
-
-"🖼"
-
+function getLayerIcon(geometry) {
+    if (geometry === "polygon") return "⬛";
+    if (geometry === "line") return "➖";
+    if (geometry === "point") return "●";
+    return "🖼";
 }
 
-${item.name}
+function getValidLayerBounds(layer) {
+    if (!layer) return null;
 
-</span>
-
-</label>
-
-
-<div class="layer-actions">
-
-<button class="zoom-layer">
-🔍
-</button>
-
-
-<button class="layer-expand">
-▼
-</button>
-
-</div>
-
-
-</div>
-
-
-<div class="layer-details">
-
-
-<div class="layer-info">
-
-Type: ${LAYER_CONFIG[item.id].geometry}
-
-</div>
-
-
-<div class="opacity-label">
-
-Opacity
-
-</div>
-
-
-<input
-type="range"
-class="opacity-slider"
-min="0"
-max="100"
-value="100">
-
-
-</div>
-
-`;
-
-
-
-
-
-        let checkbox =
-        div.querySelector("input");
-
-
-
-
-
-
-       checkbox.addEventListener(
-
-"change",
-
-function(){
-
-
-    let legend =
-    document.getElementById(
-        "legend-" + item.id
-    );
-
-
-    if(this.checked){
-
-
-        layer.addTo(map);
-
-
-        if(legend){
-
-            legend.style.display="flex";
-
-        }
-
-
+    if (layer.getBounds) {
+        const bounds = layer.getBounds();
+        if (bounds && bounds.isValid && bounds.isValid()) return bounds;
     }
 
-    else{
-
-
-        map.removeLayer(layer);
-
-
-        if(legend){
-
-            legend.style.display="none";
-
-        }
-
-
+    if (layer.getLatLng) {
+        const latLng = layer.getLatLng();
+        if (latLng) return L.latLngBounds([latLng, latLng]);
     }
 
+    if (layer.getLayers) {
+        const bounds = L.latLngBounds([]);
+        layer.getLayers().forEach(function (child) {
+            const childBounds = getValidLayerBounds(child);
+            if (childBounds && childBounds.isValid()) bounds.extend(childBounds);
+        });
+        if (bounds.isValid()) return bounds;
+    }
 
+    return null;
 }
 
-);
+function initializeLayerControl() {
+    const layerPanel = document.getElementById("layer-list");
+    if (!layerPanel) return;
 
-let slider = div.querySelector(".opacity-slider");
+    layerPanel.innerHTML = "";
 
-slider.addEventListener("input", function(){
+    Object.keys(LAYER_CONFIG)
+        .sort(function (a, b) {
+            return (LAYER_CONFIG[a].order || 0) - (LAYER_CONFIG[b].order || 0);
+        })
+        .forEach(function (id) {
+            const config = LAYER_CONFIG[id];
+            const layer = GIS_LAYERS[id];
+            if (!layer) return;
 
-    let opacity = this.value / 100;
+            const div = document.createElement("div");
+            div.className = "layer-item";
+            div.dataset.layerId = id;
 
-    if(layer.setOpacity){
+            div.innerHTML = `
+                <div class="layer-header">
+                    <label class="layer-row">
+                        <input type="checkbox" class="layer-visibility" ${config.visible !== false ? "checked" : ""}>
+                        <span>${getLayerIcon(config.geometry)} ${config.name}</span>
+                    </label>
+                    <div class="layer-actions">
+                        <button type="button" class="zoom-layer" title="نمایش محدوده">🔍</button>
+                        <button type="button" class="layer-expand" title="جزئیات">▼</button>
+                    </div>
+                </div>
+                <div class="layer-details">
+                    <div class="layer-info">نوع: ${config.geometry || config.type}</div>
+                    <div class="opacity-label">شفافیت</div>
+                    <input type="range" class="opacity-slider" min="0" max="100" value="${Math.round((config.opacity ?? 1) * 100)}">
+                </div>
+            `;
 
-        layer.setOpacity(opacity);
+            const checkbox = div.querySelector(".layer-visibility");
+            const slider = div.querySelector(".opacity-slider");
+            const details = div.querySelector(".layer-details");
+            const expandButton = div.querySelector(".layer-expand");
+            const zoomButton = div.querySelector(".zoom-layer");
+            const layerName = div.querySelector(".layer-row span");
 
-    }
+            // کلیک روی خود ردیف لایه، Legend اختصاصی همان لایه را باز می‌کند.
+            div.addEventListener("click", function (event) {
+                const clickedControl = event.target.closest(
+                    "input, button, .layer-actions, .opacity-slider"
+                );
 
-    else if(layer.eachLayer){
+                if (clickedControl) return;
 
-        layer.eachLayer(function(l){
+                if (typeof showLayerLegend === "function") {
+                    showLayerLegend(id);
+                }
+            });
 
-            if(l.setStyle){
+            // با کلیک روی نام لایه، مانند Google Earth به محدوده آن پرواز کن.
+            if (layerName) {
+                layerName.title = "برای رفتن به محدوده لایه کلیک کنید";
+                layerName.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
 
-                l.setStyle({
+                    const bounds = getValidLayerBounds(layer);
+                    if (!bounds) return;
 
-                    opacity:opacity,
+                    if (typeof showLayerLegend === "function") {
+                        showLayerLegend(id);
+                    }
 
-                    fillOpacity:opacity * 0.3
+                    if (!map.hasLayer(layer)) layer.addTo(map);
 
+                    if (map.flyToBounds) {
+                        map.flyToBounds(bounds, {
+                            padding: [35, 35],
+                            maxZoom: config.maxZoom || 16,
+                            duration: 2.2,
+                            easeLinearity: 0.18
+                        });
+                    } else {
+                        map.fitBounds(bounds, {
+                            padding: [35, 35],
+                            maxZoom: config.maxZoom || 16
+                        });
+                    }
                 });
-
             }
 
+            function updateLegendVisibility(visible) {
+                const legend = document.getElementById("legend-" + id);
+                if (legend) legend.style.display = visible ? "flex" : "none";
+            }
+
+            checkbox.addEventListener("change", function () {
+                if (this.checked) {
+                    layer.addTo(map);
+                } else {
+                    map.removeLayer(layer);
+                }
+                updateLegendVisibility(this.checked);
+            });
+
+            slider.addEventListener("input", function () {
+                const opacity = Number(this.value) / 100;
+                if (layer.setOpacity) {
+                    layer.setOpacity(opacity);
+                } else if (layer.eachLayer) {
+                    layer.eachLayer(function (featureLayer) {
+                        if (featureLayer.setStyle) {
+                            // فقط دو ویژگی شفافیت تغییر می‌کنند؛
+                            // استایل کامل عارضه دوباره بازنویسی نمی‌شود.
+                            featureLayer.setStyle({
+                                opacity:
+                                    (featureLayer._gisOriginalOpacity ?? 1) * opacity,
+                                fillOpacity:
+                                    (featureLayer._gisOriginalFillOpacity ?? 0) * opacity
+                            });
+                        }
+                    });
+                }
+            });
+
+            zoomButton.addEventListener("click", function (event) {
+                event.stopPropagation();
+                const bounds = getValidLayerBounds(layer);
+
+                if (typeof showLayerLegend === "function") {
+                    showLayerLegend(id);
+                }
+
+                if (bounds) {
+                    if (!map.hasLayer(layer)) layer.addTo(map);
+                    if (map.flyToBounds) {
+                        map.flyToBounds(bounds, {
+                            padding: [30, 30],
+                            maxZoom: config.maxZoom || 18,
+                            duration: 1.8,
+                            easeLinearity: 0.2
+                        });
+                    } else {
+                        map.fitBounds(bounds, {
+                            padding: [30, 30],
+                            maxZoom: config.maxZoom || 18
+                        });
+                    }
+                } else if (config.bounds) {
+                    if (map.flyToBounds) {
+                        map.flyToBounds(config.bounds, {
+                            maxZoom: config.maxZoom || 18,
+                            duration: 1.8,
+                            easeLinearity: 0.2
+                        });
+                    } else {
+                        map.fitBounds(config.bounds);
+                        if (config.maxZoom) map.setZoom(config.maxZoom);
+                    }
+                } else {
+                    console.warn(`محدوده قابل زوم برای لایه ${config.name} پیدا نشد`);
+                }
+            });
+
+            expandButton.addEventListener("click", function (event) {
+                event.stopPropagation();
+                const isOpen = details.style.display === "block";
+                details.style.display = isOpen ? "none" : "block";
+                this.textContent = isOpen ? "▼" : "▲";
+            });
+
+            details.style.display = "none";
+            layerPanel.appendChild(div);
+
+            if (config.visible !== false) {
+                layer.addTo(map);
+            }
+            updateLegendVisibility(config.visible !== false);
         });
-
-    }
-
-});
-
-let zoomBtn =
-div.querySelector(".zoom-layer");
-
-
-zoomBtn.addEventListener("click",function(e){
-
-    e.stopPropagation();
-
-
-    let config = LAYER_CONFIG[item.id];
-
-
-    // GeoJSON Layer
-    if(layer.getBounds){
-
-        map.fitBounds(
-            layer.getBounds()
-        );
-
-    }
-
-
-    // WMS Layer
-    else if(config.type === "wms" && config.bounds){
-
-
-        map.fitBounds([
-            [config.bounds[1], config.bounds[0]],
-            [config.bounds[3], config.bounds[2]]
-        ]);
-
-
-    }
-
-
-    // Other layers
-    else if(config.bounds){
-
-
-        map.fitBounds(
-            config.bounds
-        );
-
-
-        if(config.maxZoom){
-
-            map.setZoom(config.maxZoom);
-
-        }
-
-
-    }
-
-
-});
-
-let expandBtn =
-div.querySelector(".layer-expand");
-
-
-let details =
-div.querySelector(".layer-details");
-
-
-expandBtn.addEventListener("click",function(){
-
-    if(details.style.display==="none"){
-
-        details.style.display="block";
-
-        this.innerHTML="▲";
-
-    }
-
-    else{
-
-        details.style.display="none";
-
-        this.innerHTML="▼";
-
-    }
-
-});
-
-
-details.style.display="none";
-
-        layerPanel.appendChild(div);
-
-
-
-
-
-        /*
-        نمایش اولیه لایه
-        */
-
-
-        if(LAYER_CONFIG[item.id].visible){
-
-    layer.addTo(map);
-
 }
 
-
-
-    });
-
-
-
-}
-document.addEventListener("DOMContentLoaded",function(){
-
-    const btn=document.getElementById("layer-toggle");
-
-    const panel=document.getElementById("layer-panel");
-
-    btn.onclick=function(){
-
-        panel.classList.toggle("open");
-
-    };
-
-});
-document.addEventListener("DOMContentLoaded",function(){
-
-
-    const layerBtn = document.getElementById("layer-toggle");
+function initializePanelInteractions() {
+    const layerButton = document.getElementById("layer-toggle");
     const layerPanel = document.getElementById("layer-panel");
-
-
-    const legendBtn = document.getElementById("legend-toggle");
+    const legendButton = document.getElementById("legend-toggle");
     const legendPanel = document.getElementById("legend-panel");
+    const basemapButton = document.getElementById("basemap-button");
+    const basemapMenu = document.getElementById("basemap-menu");
+    const searchPanel = document.getElementById("search-panel");
 
+    function closeAll(except) {
+        [layerPanel, legendPanel, basemapMenu, searchPanel].forEach(function (element) {
+            if (element && element !== except) {
+                element.classList.remove("open");
+                if (element === basemapMenu) element.style.display = "none";
+                if (element === searchPanel) element.classList.remove("active");
+            }
+        });
+    }
 
+    if (layerButton && layerPanel) {
+        layerButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const open = !layerPanel.classList.contains("open");
+            closeAll(layerPanel);
+            layerPanel.classList.toggle("open", open);
+        });
+    }
 
-    document.addEventListener("click",function(e){
+    if (legendButton && legendPanel) {
+        legendButton.addEventListener("click", function (event) {
+            event.stopPropagation();
 
+            if (typeof showAllLegend === "function") {
+                showAllLegend();
+            }
 
-        // Layer Panel
+            const open = !legendPanel.classList.contains("open");
+            closeAll(legendPanel);
+            legendPanel.classList.toggle("open", open);
+        });
+    }
 
-        if(
-            !layerPanel.contains(e.target) &&
-            !layerBtn.contains(e.target)
-        ){
+    if (basemapButton && basemapMenu) {
+        basemapButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+            const open = basemapMenu.style.display !== "block";
+            closeAll(basemapMenu);
+            basemapMenu.style.display = open ? "block" : "none";
+        });
+    }
 
-            layerPanel.classList.remove("open");
-
-        }
-
-
-
-        // Legend Panel
-
-        if(
-            !legendPanel.contains(e.target) &&
-            !legendBtn.contains(e.target)
-        ){
-
-            legendPanel.classList.remove("open");
-
-        }
-
-
-
+    document.addEventListener("click", function (event) {
+        const clickedInsideControl = [layerButton, layerPanel, legendButton, legendPanel, basemapButton, basemapMenu, searchPanel]
+            .some(function (element) { return element && element.contains(event.target); });
+        if (!clickedInsideControl) closeAll(null);
     });
+}
 
-
-});
+document.addEventListener("DOMContentLoaded", initializePanelInteractions);

@@ -1,93 +1,32 @@
 /*
 =====================================================
  GIS Portal
- Legend Manager
+ Dynamic Legend Manager
 =====================================================
 */
 
-function initializeLegend(){
-
-    let legendList =
-    document.getElementById("legend-list");
+function initializeLegend() {
+    const legendList = document.getElementById("legend-list");
+    if (!legendList) return;
 
     legendList.innerHTML = "";
 
-    let layers = Object.values(LAYER_CONFIG);
+    Object.values(LAYER_CONFIG)
+        .sort(function (a, b) {
+            return (a.order || 0) - (b.order || 0);
+        })
+        .forEach(function (layer) {
+            const div = document.createElement("div");
+            div.className = "legend-item";
+            div.id = "legend-" + layer.id;
 
-    layers.sort(function(a,b){
+            let symbol = "<span class=\"legend-symbol raster\"></span>";
+            if (layer.legend === "polygon") symbol = `<span class="legend-symbol polygon" style="background:${layer.fillColor || layer.styleColor || "#3388ff"};border-color:${layer.styleColor || "#3388ff"}"></span>`;
+            if (layer.legend === "line") symbol = `<span class="legend-symbol line" style="background:${layer.styleColor || "#ff6600"}"></span>`;
+            if (layer.legend === "point") symbol = `<span class="legend-symbol point" style="background:${layer.styleColor || "#3388ff"}"></span>`;
 
-        return a.order - b.order;
-
-    });
-
-    layers.forEach(function(layer){
-
-        let div =
-        document.createElement("div");
-
-        div.className = "legend-item";
-
-        div.id = "legend-" + layer.id;
-
-        let symbol = "";
-
-        if(layer.legend === "polygon"){
-
-            symbol =
-            '<span class="legend-symbol polygon"></span>';
-
-        }
-
-        else if(layer.legend === "line"){
-
-            symbol =
-            '<span class="legend-symbol line"></span>';
-
-        }
-
-        else if(layer.legend === "point"){
-
-            symbol =
-            '<span class="legend-symbol point"></span>';
-
-        }
-
-        else if(layer.legend === "raster"){
-
-            symbol =
-            '<span class="legend-symbol raster"></span>';
-
-        }
-
-        div.innerHTML = `
-
-            ${symbol}
-
-            <span>${layer.name}</span>
-
-        `;
-
-        legendList.appendChild(div);
-
-    });
-
+            div.innerHTML = `${symbol}<span>${layer.name}</span>`;
+            div.style.display = layer.visible === false ? "none" : "flex";
+            legendList.appendChild(div);
+        });
 }
-
-
-document.addEventListener("DOMContentLoaded",function(){
-
-    const btn =
-    document.getElementById("legend-toggle");
-
-    const panel =
-    document.getElementById("legend-panel");
-
-    btn.onclick = function(e){
-
-        e.stopPropagation();
-
-        panel.classList.toggle("open");
-
-    };
-
-});

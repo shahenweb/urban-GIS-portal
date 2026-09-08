@@ -154,4 +154,184 @@ plan:{
 
 },
 
+askarabad: {
+    id: "askarabad",
+
+    name: "پلان بهسازی عسکر اباد",
+
+    searchable: true,
+
+    keywords: [
+        "پلان بهسازی عسکراباد",
+        "askarabad",
+        "KMZ",
+        "KML"
+    ],
+
+    type: "kmz",
+
+    // اگر فایل شامل نقطه، خط و پولیگون است
+    geometry: "mixed",
+
+    source: "data/vector/askarabad.kmz",
+
+    legend: "polygon",
+
+    style: {
+        color: "#3388ff",
+        weight: 2,
+        opacity: 1,
+        fillColor: "#3388ff",
+        fillOpacity: 0.25
+    },
+
+    visible: true,
+
+    order: 4
+},
+
+mojodaaskarabad: {
+    id: "mojodaaskarabad",
+
+    name: "پلان موجوده عسکر اباد",
+
+    searchable: true,
+
+    keywords: [
+        "پلان موجوده عسکراباد",
+        "mojodaaskarabad",
+        "KMZ",
+        "KML"
+    ],
+
+    type: "kmz",
+
+    // اگر فایل شامل نقطه، خط و پولیگون است
+    geometry: "mixed",
+
+    source: "data/vector/mojodaaskarabad.kmz",
+
+    legend: "polygon",
+
+    style: {
+        color: "#3388ff",
+        weight: 2,
+        opacity: 1,
+        fillColor: "#3388ff",
+        fillOpacity: 0.25
+    },
+
+    visible: true,
+
+    order: 4
+},
+
+badghes: {
+    id: "badghes",
+
+    name: "پلان بهسازی شمال میدان هوای",
+
+    searchable: true,
+
+    keywords: [
+        "پلان بهسازی شمال میدان هوای",
+        "badghes",
+        "KMZ",
+        "KML"
+    ],
+
+    type: "kmz",
+
+    // اگر فایل شامل نقطه، خط و پولیگون است
+    geometry: "mixed",
+
+    source: "data/vector/badghes.kmz",
+
+    legend: "polygon",
+
+    style: {
+        color: "#3388ff",
+        weight: 2,
+        opacity: 1,
+        fillColor: "#3388ff",
+        fillOpacity: 0.25
+    },
+
+    visible: true,
+
+    order: 4
+},
+
+abuayobe: {
+    id: "abuayobe",
+
+    name: "پلان بهسازی ساحات ابوایوب",
+
+    searchable: true,
+
+    keywords: [
+        "پلان بهسازی ساحات ابوایوب",
+        "abuayobe",
+        "KMZ",
+        "KML"
+    ],
+
+    type: "kmz",
+
+    // اگر فایل شامل نقطه، خط و پولیگون است
+    geometry: "mixed",
+
+    source: "data/vector/abuayobe.kmz",
+
+    legend: "polygon",
+
+    style: {
+        color: "#3388ff",
+        weight: 2,
+        opacity: 1,
+        fillColor: "#3388ff",
+        fillOpacity: 0.25
+    },
+
+    visible: true,
+
+    order: 4
+},
+
+qotor: {
+    id: "qotor",
+
+    name: "پلان بهسازی ساحات قطور",
+
+    searchable: true,
+
+    keywords: [
+        "پلان بهسازی ساحات قطور",
+        "qotor",
+        "KMZ",
+        "KML"
+    ],
+
+    type: "kmz",
+
+    // اگر فایل شامل نقطه، خط و پولیگون است
+    geometry: "mixed",
+
+    source: "data/vector/qotor.kmz",
+
+    legend: "polygon",
+
+    style: {
+        color: "#3388ff",
+        weight: 2,
+        opacity: 1,
+        fillColor: "#3388ff",
+        fillOpacity: 0.25
+    },
+
+    visible: true,
+
+    order: 4
+},
+
 };
