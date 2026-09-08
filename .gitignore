@@ -1,0 +1,5 @@
+# Large raster files
+data/raster/*.tif
+
+# Large development plan
+data/vector/پلان انکشافی کابل جدید.geojson
