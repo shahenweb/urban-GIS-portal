@@ -229,6 +229,15 @@ function initializePanelInteractions() {
         [layerPanel, legendPanel, basemapMenu, searchPanel].forEach(function (element) {
             if (element && element !== except) {
                 element.classList.remove("open");
+                element.setAttribute("aria-hidden", "true");
+
+                // بستن قطعی پنل، مخصوصاً در موبایل
+                if (element === layerPanel || element === legendPanel) {
+                    element.style.opacity = "0";
+                    element.style.visibility = "hidden";
+                    element.style.pointerEvents = "none";
+                }
+
                 if (element === basemapMenu) element.style.display = "none";
                 if (element === searchPanel) element.classList.remove("active");
             }
@@ -241,6 +250,18 @@ function initializePanelInteractions() {
             const open = !layerPanel.classList.contains("open");
             closeAll(layerPanel);
             layerPanel.classList.toggle("open", open);
+
+            if (open) {
+                layerPanel.setAttribute("aria-hidden", "false");
+                layerPanel.style.opacity = "1";
+                layerPanel.style.visibility = "visible";
+                layerPanel.style.pointerEvents = "auto";
+            } else {
+                layerPanel.setAttribute("aria-hidden", "true");
+                layerPanel.style.opacity = "0";
+                layerPanel.style.visibility = "hidden";
+                layerPanel.style.pointerEvents = "none";
+            }
         });
     }
 
@@ -255,6 +276,18 @@ function initializePanelInteractions() {
             const open = !legendPanel.classList.contains("open");
             closeAll(legendPanel);
             legendPanel.classList.toggle("open", open);
+
+            if (open) {
+                legendPanel.setAttribute("aria-hidden", "false");
+                legendPanel.style.opacity = "1";
+                legendPanel.style.visibility = "visible";
+                legendPanel.style.pointerEvents = "auto";
+            } else {
+                legendPanel.setAttribute("aria-hidden", "true");
+                legendPanel.style.opacity = "0";
+                legendPanel.style.visibility = "hidden";
+                legendPanel.style.pointerEvents = "none";
+            }
         });
     }
 
@@ -267,11 +300,35 @@ function initializePanelInteractions() {
         });
     }
 
-    document.addEventListener("click", function (event) {
+    function closeWhenOutside(event) {
         const clickedInsideControl = [layerButton, layerPanel, legendButton, legendPanel, basemapButton, basemapMenu, searchPanel]
             .some(function (element) { return element && element.contains(event.target); });
         if (!clickedInsideControl) closeAll(null);
-    });
+    }
+
+    // capture برای بستن پنل پیش از اجرای سایر رویدادها
+    document.addEventListener("pointerdown", closeWhenOutside, true);
+    document.addEventListener("click", closeWhenOutside, true);
+    document.addEventListener("touchstart", closeWhenOutside, true);
+    document.addEventListener("mousedown", closeWhenOutside, true);
+
+    // کلیک مستقیم روی نقشه همیشه پنل‌های شناور را می‌بندد
+    const mapElement = document.getElementById("map");
+    if (mapElement) {
+        mapElement.addEventListener("click", function () {
+            closeAll(null);
+        }, true);
+
+        mapElement.addEventListener("touchstart", function () {
+            closeAll(null);
+        }, true);
+    }
+
+    if (typeof map !== "undefined" && map && map.on) {
+        map.on("click", function () {
+            closeAll(null);
+        });
+    }
 }
 
 document.addEventListener("DOMContentLoaded", initializePanelInteractions);
