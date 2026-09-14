@@ -564,3 +564,112 @@
         font-size: 12px;
     }
 }
+
+
+/* =====================================================
+   Rounded Scrollable Layer Panel
+   حدود سه لایه در هر نمای پنل
+===================================================== */
+
+#layer-panel {
+    border-radius: 20px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 170, 220, 0.8) transparent;
+}
+
+#layer-panel::-webkit-scrollbar {
+    width: 7px;
+}
+
+#layer-panel::-webkit-scrollbar-track {
+    margin: 12px 0;
+    background: transparent;
+}
+
+#layer-panel::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background: rgba(120, 170, 220, 0.75);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+#layer-panel::-webkit-scrollbar-thumb:hover {
+    background: rgba(78, 163, 255, 0.95);
+    background-clip: padding-box;
+}
+
+#layer-panel .layer-item {
+    border-radius: 15px !important;
+    margin: 7px 5px !important;
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+#layer-panel .layer-item:hover {
+    transform: translateX(-2px);
+}
+
+@media screen and (min-width: 601px) {
+    #layer-panel {
+        max-height: 360px !important;
+        overflow-y: auto !important;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    #layer-panel {
+        width: min(280px, calc(100vw - 82px)) !important;
+        max-width: calc(100vw - 82px) !important;
+        max-height: 270px !important;
+        border-radius: 20px !important;
+        padding: 6px 4px 8px !important;
+    }
+
+    #layer-panel .panel-title {
+        border-radius: 14px 14px 8px 8px;
+    }
+
+    #layer-panel .layer-item {
+        min-height: 74px;
+        margin: 6px 3px !important;
+        padding: 8px !important;
+        border-radius: 14px !important;
+    }
+}
+
+
+/* =====================================================
+   Final Mobile Panel Open/Close State
+===================================================== */
+
+@media screen and (max-width: 600px) {
+    #layer-panel:not(.open),
+    #legend-panel:not(.open) {
+        opacity: 0 !important;
+        pointer-events: none !important;
+        visibility: hidden !important;
+    }
+
+    #layer-panel:not(.open) {
+        transform: translateY(-8px) scale(0.98) !important;
+    }
+
+    #layer-panel.open {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        visibility: visible !important;
+        transform: translateY(0) scale(1) !important;
+    }
+
+    #legend-panel:not(.open) {
+        transform: translateY(-8px) scale(0.98) !important;
+    }
+
+    #legend-panel.open {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        visibility: visible !important;
+        transform: translateY(0) scale(1) !important;
+    }
+}
